@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import ImportButton from './components/ImportButton';
 import ProfileForm from './components/ProfileForm';
 import SignInScreen from './components/SignInScreen';
 import Logo from './components/Logo';
@@ -30,11 +29,10 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
   };
   const [months, setMonths] = useState<Record<string, MonthEntry>>();
   const [monthsError, setMonthsError] = useState('');
-  const [reloads, setReloads] = useState(0); // bumped after an import, to fetch everything again
   useEffect(() => {
     setMonthsError('');
     listMonths().then(setMonths).catch((e: Error) => setMonthsError(e.message));
-  }, [reloads]);
+  }, []);
   const setMonth = async (key: string, entry: MonthEntry) => {
     const saved = await saveMonth(key, entry);
     setMonths((m) => ({ ...m, [key]: saved }));
@@ -62,7 +60,6 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
             <option value="male">♂ Male</option>
             <option value="female">♀ Female</option>
           </select>
-          <ImportButton onDone={() => setReloads((n) => n + 1)} onMessage={setNotice} />
           <button className="gr-button" data-variant="secondary" onClick={onLogout} title={user.email}>
             Log out
           </button>
@@ -83,7 +80,7 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
         {monthsError && <p className="error" role="alert">{monthsError}</p>}
         {tab === 'body' && months && <BodyTab user={user} year={year} months={months} onSave={setMonth} />}
         {tab === 'evolution' && months && <EvolutionTab year={year} months={months} />}
-        {tab === 'pressure' && <PressureTab key={reloads} />}
+        {tab === 'pressure' && <PressureTab />}
           </div>
         </div>
       </main>

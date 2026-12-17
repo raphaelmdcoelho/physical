@@ -24,7 +24,7 @@ const inRange = (v: unknown, min: number, max: number): v is number => typeof v 
 const optional = (v: unknown, min: number, max: number) => v === undefined || inRange(v, min, max);
 
 /** Returns the entry to store, or undefined when anything in the body is off. Ranges are generous: they catch typos, not outliers. */
-export function parseEntry(body: unknown) {
+function parseEntry(body: unknown) {
   if (typeof body !== 'object' || body === null) return undefined;
   const { weight, height, bodyFat, measures } = body as Record<string, unknown>;
   if (!optional(weight, 20, 500) || !optional(height, 50, 260) || !optional(bodyFat, 1, 75)) return undefined; // kg, cm, %
@@ -35,7 +35,7 @@ export function parseEntry(body: unknown) {
   return { weight, height, bodyFat, measures } as { weight?: number; height?: number; bodyFat?: number; measures: Record<string, number> };
 }
 
-export const isMonthKey = (month: string) => /^(19|20)\d{2}-(0[1-9]|1[0-2])$/.test(month);
+const isMonthKey = (month: string) => /^(19|20)\d{2}-(0[1-9]|1[0-2])$/.test(month);
 
 export function registerMonths(app: Hono, { db, now }: { db: Database.Database; now: () => number }) {
   app.get('/api/months', (c) => {
