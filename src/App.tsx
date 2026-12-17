@@ -2,6 +2,7 @@ import { useState } from 'react';
 import AuthScreen from './components/AuthScreen';
 import Logo from './components/Logo';
 import * as storage from './lib/storage';
+import { downloadExport } from './lib/export';
 import { useUserData } from './lib/useUserData';
 import type { Gender, User } from './lib/types';
 import BodyTab from './tabs/BodyTab';
@@ -38,6 +39,9 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (u: User) => vo
             <option value="male">♂ Male</option>
             <option value="female">♀ Female</option>
           </select>
+          <button className="gr-button" data-variant="secondary" onClick={() => downloadExport(data)} title="Download all your data as a JSON file">
+            Export
+          </button>
           <button className="gr-button" data-variant="secondary" onClick={onLogout} title={user.email}>
             Log out
           </button>
