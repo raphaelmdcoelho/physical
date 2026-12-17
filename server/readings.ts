@@ -16,6 +16,19 @@ interface Row {
 const toReading = ({ pulse, ...r }: Row) => (pulse === null ? r : { ...r, pulse });
 const isInt = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 
+/** The Reading to store, or undefined when anything in the body is off. Same ranges as the form. */
+export function parseReading(body: unknown, now: number) {
+  const { date, time, systolic, diastolic, pulse } = (typeof body === 'object' && body !== null ? body : {}) as Record<string, unknown>;
+  const valid =
+    isPastDate(date, now) &&
+    typeof time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(time) &&
+    isInt(systolic, 50, 260) &&
+    isInt(diastolic, 30, 160) &&
+    diastolic < systolic &&
+    (pulse === undefined || isInt(pulse, 20, 250));
+  return valid ? { date, time, systolic, diastolic, ...(pulse !== undefined && { pulse }) } as Omit<Row, 'id' | 'pulse'> & { pulse?: number } : undefined;
+}
+
 export function registerReadings(app: Hono, { db, now }: { db: Database.Database; now: () => number }) {
   app.get('/api/readings', (c) => {
     const user = currentUser(db, c, now);
@@ -30,19 +43,10 @@ export function registerReadings(app: Hono, { db, now }: { db: Database.Database
     const user = currentUser(db, c, now);
     if (!user) return c.json({ error: 'unauthenticated' }, 401);
 
-    const body: unknown = await c.req.json().catch(() => undefined);
-    const { date, time, systolic, diastolic, pulse } = (typeof body === 'object' && body !== null ? body : {}) as Record<string, unknown>;
-    // Same ranges as the form, so what the form accepts is what the server accepts.
-    const valid =
-      isPastDate(date, now()) &&
-      typeof time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(time) &&
-      isInt(systolic, 50, 260) &&
-      isInt(diastolic, 30, 160) &&
-      diastolic < systolic &&
-      (pulse === undefined || isInt(pulse, 20, 250));
-    if (!valid) return c.json({ error: 'invalid_reading' }, 400);
+    const reading = parseReading(await c.req.json().catch(() => undefined), now());
+    if (!reading) return c.json({ error: 'invalid_reading' }, 400);
 
-    const row: Row = { id: randomUUID(), date, time, systolic, diastolic, pulse: (pulse as number | undefined) ?? null };
+    const row: Row = { id: randomUUID(), ...reading, pulse: reading.pulse ?? null };
     db.prepare('INSERT INTO readings (user_id, id, date, time, systolic, diastolic, pulse) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
       user.id, row.id, row.date, row.time, row.systolic, row.diastolic, row.pulse,
     );
