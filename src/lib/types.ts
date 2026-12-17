@@ -53,8 +53,3 @@ export interface PressureReading {
   diastolic: number;
   pulse?: number;
 }
-
-export interface UserData {
-  /** keyed by YYYY-MM */
-  months: Record<string, MonthEntry>;
-}

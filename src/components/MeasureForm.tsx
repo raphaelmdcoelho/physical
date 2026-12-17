@@ -6,7 +6,7 @@ interface Props {
   year: number;
   month: number;
   entry?: MonthEntry;
-  onSave: (entry: MonthEntry) => void;
+  onSave: (entry: MonthEntry) => Promise<void>;
   onClose: () => void;
 }
 
@@ -30,13 +30,15 @@ export default function MeasureForm({ year, month, entry, onSave, onClose }: Pro
     bodyFat: entry?.bodyFat?.toString() ?? '',
     ...Object.fromEntries(MEASURES.map((k) => [k, entry?.measures[k]?.toString() ?? ''])),
   }));
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
   const set = (k: string) => (e: { target: { value: string } }) => setVals((v) => ({ ...v, [k]: e.target.value }));
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const measures: MonthEntry['measures'] = {};
     for (const k of MEASURES) {
@@ -47,8 +49,15 @@ export default function MeasureForm({ year, month, entry, onSave, onClose }: Pro
       const n = toNum(v);
       return n && n > 0 ? n : undefined;
     };
-    onSave({ weight: pos(vals.weight), height: pos(vals.height), bodyFat: pos(vals.bodyFat), measures });
-    onClose();
+    setError('');
+    setSaving(true);
+    try {
+      await onSave({ weight: pos(vals.weight), height: pos(vals.height), bodyFat: pos(vals.bodyFat), measures });
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.'); // the dialog stays open with what was typed
+      setSaving(false);
+    }
   };
 
   const field = (k: string, label: string, unit: string) => (
@@ -87,10 +96,11 @@ export default function MeasureForm({ year, month, entry, onSave, onClose }: Pro
           </div>
         </div>
         <div className="gr-dialog__footer">
-          <button type="button" className="gr-button" data-variant="secondary" onClick={() => dialog.current?.close()}>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button type="button" className="gr-button" data-variant="secondary" disabled={saving} onClick={() => dialog.current?.close()}>
             Cancel
           </button>
-          <button className="gr-button">Save</button>
+          <button className="gr-button" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
         </div>
       </form>
     </dialog>

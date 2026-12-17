@@ -9,7 +9,7 @@ interface Props {
   user: User;
   year: number;
   months: Record<string, MonthEntry>;
-  onSave: (key: string, entry: MonthEntry) => void;
+  onSave: (key: string, entry: MonthEntry) => Promise<void>;
 }
 
 export default function BodyTab({ user, year, months, onSave }: Props) {

@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import ProfileForm from './components/ProfileForm';
 import SignInScreen from './components/SignInScreen';
 import Logo from './components/Logo';
-import { fetchMe, hasProfile, logout, saveProfile, toUser, type Me } from './lib/api';
-import { useUserData } from './lib/useUserData';
-import type { Gender, User } from './lib/types';
+import { fetchMe, hasProfile, listMonths, logout, saveMonth, saveProfile, toUser, type Me } from './lib/api';
+import type { Gender, MonthEntry, User } from './lib/types';
 import BodyTab from './tabs/BodyTab';
 import EvolutionTab from './tabs/EvolutionTab';
 import PressureTab from './tabs/PressureTab';
@@ -18,7 +17,15 @@ type TabId = (typeof TABS)[number]['id'];
 
 function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => void; onLogout: () => void }) {
   const [tab, setTab] = useState<TabId>('body');
-  const { data, setMonth } = useUserData(user.id);
+  const [months, setMonths] = useState<Record<string, MonthEntry>>();
+  const [monthsError, setMonthsError] = useState('');
+  useEffect(() => {
+    listMonths().then(setMonths).catch((e: Error) => setMonthsError(e.message));
+  }, []);
+  const setMonth = async (key: string, entry: MonthEntry) => {
+    const saved = await saveMonth(key, entry);
+    setMonths((m) => ({ ...m, [key]: saved }));
+  };
   const year = new Date().getFullYear();
 
   const [saving, setSaving] = useState(false);
@@ -56,8 +63,9 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
 
       <main className="content">
         {notice && <p className="error" role="alert">{notice}</p>}
-        {tab === 'body' && <BodyTab user={user} year={year} months={data.months} onSave={setMonth} />}
-        {tab === 'evolution' && <EvolutionTab year={year} months={data.months} />}
+        {monthsError && <p className="error" role="alert">{monthsError}</p>}
+        {tab === 'body' && months && <BodyTab user={user} year={year} months={months} onSave={setMonth} />}
+        {tab === 'evolution' && months && <EvolutionTab year={year} months={months} />}
         {tab === 'pressure' && <PressureTab />}
       </main>
     </div>
