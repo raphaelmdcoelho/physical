@@ -1,0 +1,11 @@
+# On the VPS: no published ports. The proxy's Caddy reaches this container as `physcal` over the external
+# `edge` network (created once with `docker network create edge`). Use with docker-compose.yml, see docs/deploy.md.
+services:
+  physcal:
+    networks:
+      default:
+      edge:
+        aliases: [physcal]
+networks:
+  edge:
+    external: true
