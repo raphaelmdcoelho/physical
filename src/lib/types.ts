@@ -57,5 +57,4 @@ export interface PressureReading {
 export interface UserData {
   /** keyed by YYYY-MM */
   months: Record<string, MonthEntry>;
-  pressure: PressureReading[];
 }

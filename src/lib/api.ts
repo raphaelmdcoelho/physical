@@ -1,4 +1,4 @@
-import type { Gender, User } from './types';
+import type { Gender, PressureReading, User } from './types';
 
 /** The signed-in User as the server knows them; gender and birthdate are null until the Profile form is done. */
 export type Me = Omit<User, 'id' | 'gender' | 'birthdate'> & { id: number; gender: Gender | null; birthdate: string | null };
@@ -25,3 +25,25 @@ export async function saveProfile(profile: { gender: Gender; birthdate: string }
 }
 
 export const logout = () => fetch('/auth/logout', { method: 'POST' });
+
+export type NewReading = Omit<PressureReading, 'id'>;
+
+const failed = (what: string, res: Response) => new Error(`Could not ${what} (error ${res.status}).`);
+
+export async function listReadings(): Promise<PressureReading[]> {
+  const res = await fetch('/api/readings');
+  if (!res.ok) throw failed('load your readings', res);
+  return (await res.json()) as PressureReading[];
+}
+
+export async function createReading(reading: NewReading): Promise<PressureReading> {
+  const res = await fetch('/api/readings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(reading) });
+  if (!res.ok) throw res.status === 400 ? new Error('The server did not accept these values.') : failed('save the reading', res);
+  return (await res.json()) as PressureReading;
+}
+
+/** 404 counts as removed: it was already gone. */
+export async function deleteReading(id: string): Promise<void> {
+  const res = await fetch(`/api/readings/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  if (!res.ok && res.status !== 404) throw failed('delete the reading', res);
+}

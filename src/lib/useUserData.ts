@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { loadData, saveData } from './storage';
-import type { MonthEntry, PressureReading, UserData } from './types';
+import type { MonthEntry, UserData } from './types';
 
 export function useUserData(userId: string) {
   const [data, setData] = useState<UserData>(() => loadData(userId));
@@ -19,7 +19,5 @@ export function useUserData(userId: string) {
     data,
     setMonth: (key: string, entry: MonthEntry) =>
       update((d) => ({ ...d, months: { ...d.months, [key]: entry } })),
-    addReading: (r: PressureReading) => update((d) => ({ ...d, pressure: [...d.pressure, r] })),
-    removeReading: (id: string) => update((d) => ({ ...d, pressure: d.pressure.filter((p) => p.id !== id) })),
   };
 }

@@ -16,5 +16,5 @@ const read = <T>(key: string, fallback: T): T => {
 };
 const write = (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value));
 
-export const loadData = (id: string): UserData => read<UserData>(dataKey(id), { months: {}, pressure: [] });
+export const loadData = (id: string): UserData => read<UserData>(dataKey(id), { months: {} });
 export const saveData = (id: string, data: UserData) => write(dataKey(id), data);
