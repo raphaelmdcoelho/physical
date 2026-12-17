@@ -1,24 +1,32 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { CartesianGrid, Legend, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { createReading, deleteReading, listReadings } from '../lib/api';
 import { classifyPressure } from '../lib/calc';
 import { nowTime, todayISO } from '../lib/dates';
 import type { PressureReading } from '../lib/types';
 
-interface Props {
-  readings: PressureReading[];
-  onAdd: (r: PressureReading) => void;
-  onRemove: (id: string) => void;
-}
-
 const fmtDay = (iso: string) => new Date(`${iso}T00:00`).toLocaleDateString(undefined, { day: '2-digit', month: 'short' });
 
-export default function PressureTab({ readings, onAdd, onRemove }: Props) {
+export default function PressureTab() {
+  const [readings, setReadings] = useState<PressureReading[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [date, setDate] = useState(todayISO());
   const [time, setTime] = useState(nowTime());
   const [sys, setSys] = useState('');
   const [dia, setDia] = useState('');
   const [pulse, setPulse] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    listReadings()
+      .then((rs) => {
+        setReadings(rs);
+        setLoaded(true);
+      })
+      .catch((e: Error) => setLoadError(e.message));
+  }, []);
 
   const sorted = useMemo(() => [...readings].sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`)), [readings]);
 
@@ -33,7 +41,7 @@ export default function PressureTab({ readings, onAdd, onRemove }: Props) {
       .map(([day, rs]) => ({ day: fmtDay(day), systolic: avg(rs.map((r) => r.systolic)), diastolic: avg(rs.map((r) => r.diastolic)) }));
   }, [readings]);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const systolic = Number(sys);
     const diastolic = Number(dia);
@@ -41,12 +49,34 @@ export default function PressureTab({ readings, onAdd, onRemove }: Props) {
       setError('Enter valid values, e.g. 120 / 80 (systolic must be higher than diastolic).');
       return;
     }
+    if (pulse && !(Number(pulse) >= 20 && Number(pulse) <= 250)) {
+      setError('Pulse should be between 20 and 250 bpm, or left empty.');
+      return;
+    }
     setError('');
-    onAdd({ id: crypto.randomUUID(), date, time, systolic, diastolic, pulse: pulse ? Number(pulse) : undefined });
-    setSys('');
-    setDia('');
-    setPulse('');
-    setTime(nowTime());
+    setSaving(true);
+    try {
+      const created = await createReading({ date, time, systolic, diastolic, pulse: pulse ? Number(pulse) : undefined });
+      setReadings((rs) => [...rs, created]);
+      setSys('');
+      setDia('');
+      setPulse('');
+      setTime(nowTime());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.'); // the typed values stay, so nothing is lost
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async (id: string) => {
+    try {
+      await deleteReading(id);
+      setReadings((rs) => rs.filter((r) => r.id !== id));
+      setError('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.');
+    }
   };
 
   return (
@@ -83,7 +113,7 @@ export default function PressureTab({ readings, onAdd, onRemove }: Props) {
             <em>bpm</em>
           </div>
         </div>
-        <button className="gr-button">Add reading</button>
+        <button className="gr-button" disabled={saving || !loaded}>Add reading</button>
         {error && <p className="error full" role="alert">{error}</p>}
       </form>
 
@@ -102,8 +132,10 @@ export default function PressureTab({ readings, onAdd, onRemove }: Props) {
               <Line type="monotone" dataKey="diastolic" name="Diastolic" stroke="#38bdf8" strokeWidth={2.5} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
+        ) : loadError ? (
+          <p className="error" role="alert">{loadError}</p>
         ) : (
-          <p className="muted center">No readings yet.</p>
+          <p className="muted center">{loaded ? 'No readings yet.' : 'Loading…'}</p>
         )}
       </div>
 
@@ -128,7 +160,7 @@ export default function PressureTab({ readings, onAdd, onRemove }: Props) {
                     </div>
                   </div>
                   <span className={`pill ${c.tone}`}>{c.label}</span>
-                  <button className="gr-button" data-variant="secondary" onClick={() => onRemove(r.id)} aria-label="Delete reading">
+                  <button className="gr-button" data-variant="secondary" onClick={() => remove(r.id)} aria-label="Delete reading">
                     ✕
                   </button>
                 </li>

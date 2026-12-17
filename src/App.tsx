@@ -3,7 +3,6 @@ import ProfileForm from './components/ProfileForm';
 import SignInScreen from './components/SignInScreen';
 import Logo from './components/Logo';
 import { fetchMe, hasProfile, logout, saveProfile, toUser, type Me } from './lib/api';
-import { downloadExport } from './lib/export';
 import { useUserData } from './lib/useUserData';
 import type { Gender, User } from './lib/types';
 import BodyTab from './tabs/BodyTab';
@@ -19,7 +18,7 @@ type TabId = (typeof TABS)[number]['id'];
 
 function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => void; onLogout: () => void }) {
   const [tab, setTab] = useState<TabId>('body');
-  const { data, setMonth, addReading, removeReading } = useUserData(user.id);
+  const { data, setMonth } = useUserData(user.id);
   const year = new Date().getFullYear();
 
   const [saving, setSaving] = useState(false);
@@ -49,9 +48,6 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
             <option value="male">♂ Male</option>
             <option value="female">♀ Female</option>
           </select>
-          <button className="gr-button" data-variant="secondary" onClick={() => downloadExport(data)} title="Download all your data as a JSON file">
-            Export
-          </button>
           <button className="gr-button" data-variant="secondary" onClick={onLogout} title={user.email}>
             Log out
           </button>
@@ -62,7 +58,7 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
         {notice && <p className="error" role="alert">{notice}</p>}
         {tab === 'body' && <BodyTab user={user} year={year} months={data.months} onSave={setMonth} />}
         {tab === 'evolution' && <EvolutionTab year={year} months={data.months} />}
-        {tab === 'pressure' && <PressureTab readings={data.pressure} onAdd={addReading} onRemove={removeReading} />}
+        {tab === 'pressure' && <PressureTab />}
       </main>
     </div>
   );
