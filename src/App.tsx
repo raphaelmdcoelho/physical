@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import AuthScreen from './components/AuthScreen';
+import { useEffect, useState } from 'react';
+import SignInScreen from './components/SignInScreen';
 import Logo from './components/Logo';
-import * as storage from './lib/storage';
+import { fetchMe, logout } from './lib/api';
 import { downloadExport } from './lib/export';
 import { useUserData } from './lib/useUserData';
 import type { Gender, User } from './lib/types';
@@ -16,12 +16,14 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
-function Shell({ user, onUser, onLogout }: { user: User; onUser: (u: User) => void; onLogout: () => void }) {
+function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [tab, setTab] = useState<TabId>('body');
   const { data, setMonth, addReading, removeReading } = useUserData(user.id);
   const year = new Date().getFullYear();
 
-  const changeGender = (gender: Gender) => onUser(storage.updateUser(user.id, { gender }));
+  // shortcut: gender only lives in this page until the Profile form saves it on the server (#11).
+  const [gender, setGender] = useState<Gender>(user.gender);
+  const framed = { ...user, gender };
 
   return (
     <div className="app">
@@ -35,7 +37,7 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (u: User) => vo
           ))}
         </nav>
         <div className="user">
-          <select className="select-control" value={user.gender} onChange={(e) => changeGender(e.target.value as Gender)} aria-label="Body frame gender" title="Body frame">
+          <select className="select-control" value={gender} onChange={(e) => setGender(e.target.value as Gender)} aria-label="Body frame gender" title="Body frame">
             <option value="male">♂ Male</option>
             <option value="female">♀ Female</option>
           </select>
@@ -49,7 +51,7 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (u: User) => vo
       </header>
 
       <main className="content">
-        {tab === 'body' && <BodyTab user={user} year={year} months={data.months} onSave={setMonth} />}
+        {tab === 'body' && <BodyTab user={framed} year={year} months={data.months} onSave={setMonth} />}
         {tab === 'evolution' && <EvolutionTab year={year} months={data.months} />}
         {tab === 'pressure' && <PressureTab readings={data.pressure} onAdd={addReading} onRemove={removeReading} />}
       </main>
@@ -58,17 +60,26 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (u: User) => vo
 }
 
 export default function App() {
-  const [user, setUser] = useState<User | undefined>(() => storage.currentUser());
+  // undefined: still asking the server; null: nobody signed in.
+  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [error, setError] = useState('');
 
-  if (!user) return <AuthScreen onAuth={setUser} />;
+  useEffect(() => {
+    fetchMe()
+      .then((u) => setUser(u ?? null))
+      .catch((e: Error) => setError(e.message));
+  }, []);
+
+  if (error) return <main className="auth"><p className="error" role="alert">{error}</p></main>;
+  if (user === undefined) return null;
+  if (!user) return <SignInScreen />;
   return (
     <Shell
       key={user.id}
       user={user}
-      onUser={setUser}
-      onLogout={() => {
-        storage.logout();
-        setUser(undefined);
+      onLogout={async () => {
+        await logout();
+        setUser(null);
       }}
     />
   );
