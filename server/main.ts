@@ -4,7 +4,16 @@ import { mkdirSync } from 'node:fs';
 import type { Server } from 'node:http';
 import { dirname } from 'node:path';
 import { createApp } from './app.ts';
+import { createGarmr } from './garmr.ts';
 import { migrate } from './migrate.ts';
+
+const required = ['PHYSCAL_PUBLIC_URL', 'GARMR_ISSUER', 'GARMR_CLIENT_ID', 'GARMR_CLIENT_SECRET'] as const;
+const missing = required.filter((k) => !process.env[k]);
+if (missing.length) {
+  console.error(`Missing settings: ${missing.join(', ')}. See .env.example.`);
+  process.exit(1);
+}
+const publicUrl = process.env.PHYSCAL_PUBLIC_URL!;
 
 const dbPath = process.env.PHYSCAL_DB ?? './data/physcal.db';
 mkdirSync(dirname(dbPath), { recursive: true });
@@ -14,9 +23,20 @@ db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 migrate(db);
 
-const server = serve(
-  { fetch: createApp({ db, staticDir: 'dist' }).fetch, port: Number(process.env.PORT ?? 3000), hostname: '0.0.0.0' },
-  ({ port }) => console.log(`physcal listening on :${port}`),
+const app = createApp({
+  db,
+  publicUrl,
+  staticDir: 'dist',
+  idp: createGarmr({
+    issuer: process.env.GARMR_ISSUER!,
+    clientId: process.env.GARMR_CLIENT_ID!,
+    clientSecret: process.env.GARMR_CLIENT_SECRET!,
+    publicUrl,
+  }),
+});
+
+const server = serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 3000), hostname: '0.0.0.0' }, ({ port }) =>
+  console.log(`physcal listening on :${port}`),
 );
 
 // `docker stop` sends SIGTERM, Ctrl-C sends SIGINT: stop accepting requests, drop idle keep-alive

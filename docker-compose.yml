@@ -1,9 +1,14 @@
-# Local run: `docker compose up` then open http://localhost:3000.
+# Local run: copy .env.example to .env and fill it in, `docker compose up`, then open http://localhost:3000.
 # Production publishes no ports and joins the proxy's `edge` network instead (see the deploy ticket).
 services:
   physcal:
     build: .
     restart: unless-stopped
+    environment:
+      PHYSCAL_PUBLIC_URL: ${PHYSCAL_PUBLIC_URL:?set PHYSCAL_PUBLIC_URL in .env}
+      GARMR_ISSUER: ${GARMR_ISSUER:?set GARMR_ISSUER in .env}
+      GARMR_CLIENT_ID: ${GARMR_CLIENT_ID:?set GARMR_CLIENT_ID in .env}
+      GARMR_CLIENT_SECRET: ${GARMR_CLIENT_SECRET:?set GARMR_CLIENT_SECRET in .env}
     ports:
       - "3000:3000"
     volumes:

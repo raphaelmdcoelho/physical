@@ -1,14 +1,19 @@
 import { serveStatic } from '@hono/node-server/serve-static';
 import type Database from 'better-sqlite3';
 import { Hono } from 'hono';
+import { registerAuth, type IdentityProvider } from './auth.ts';
 
 interface Options {
   db: Database.Database;
+  idp: IdentityProvider;
+  /** The address browsers use, e.g. https://physcal.rabb.com.br */
+  publicUrl: string;
+  now?: () => number;
   /** Built SPA, relative to the working directory (the Node adapter requires a relative path). Omit in tests. */
   staticDir?: string;
 }
 
-export function createApp({ db, staticDir }: Options) {
+export function createApp({ db, idp, publicUrl, now = Date.now, staticDir }: Options) {
   const app = new Hono();
 
   app.get('/api/health', (c) => {
@@ -19,6 +24,7 @@ export function createApp({ db, staticDir }: Options) {
       return c.json({ status: 'error' }, 503);
     }
   });
+  registerAuth(app, { db, idp, publicUrl, now });
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
 
   if (staticDir) {
