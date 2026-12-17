@@ -42,6 +42,9 @@ export interface SessionUser {
   id: number;
   name: string;
   email: string;
+  /** null until the User completes the Profile form. */
+  gender: 'male' | 'female' | null;
+  birthdate: string | null;
 }
 
 /** The signed-in User for a request, or undefined. Later API routes use this to scope their data. */
@@ -50,7 +53,7 @@ export function currentUser(db: Database.Database, c: Context, now: () => number
   if (!t) return undefined;
   return db
     .prepare(
-      `SELECT u.id, u.name, u.email FROM sessions s JOIN users u ON u.id = s.user_id
+      `SELECT u.id, u.name, u.email, u.gender, u.birthdate FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > ?`,
     )
     .get(hash(t), now()) as SessionUser | undefined;

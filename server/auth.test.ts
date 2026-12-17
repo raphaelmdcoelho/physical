@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { testApp } from './test-support.ts';
+import { signIn, testApp, type Harness } from './test-support.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
-
-type Harness = ReturnType<typeof testApp>;
 
 async function startLogin({ app, idp }: Harness) {
   const res = await app.request('/auth/login');
@@ -12,13 +10,6 @@ async function startLogin({ app, idp }: Harness) {
 }
 
 const sessionCookie = (res: Response) => /physcal_session=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1];
-
-/** Runs a whole sign-in and returns the session cookie header to send on later requests. */
-async function signIn(h: Harness) {
-  const { state } = await startLogin(h);
-  const res = await h.app.request(`/auth/callback?code=abc&state=${state}`);
-  return `physcal_session=${sessionCookie(res)}`;
-}
 
 describe('sign in with Garmr', () => {
   it('sends the browser to Garmr with a fresh state, nonce and PKCE verifier', async () => {

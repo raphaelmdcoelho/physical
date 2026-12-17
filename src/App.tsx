@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
+import ProfileForm from './components/ProfileForm';
 import SignInScreen from './components/SignInScreen';
 import Logo from './components/Logo';
-import { fetchMe, logout } from './lib/api';
+import { fetchMe, hasProfile, logout, saveProfile, toUser, type Me } from './lib/api';
 import { downloadExport } from './lib/export';
 import { useUserData } from './lib/useUserData';
 import type { Gender, User } from './lib/types';
@@ -16,14 +17,21 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
-function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
+function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => void; onLogout: () => void }) {
   const [tab, setTab] = useState<TabId>('body');
   const { data, setMonth, addReading, removeReading } = useUserData(user.id);
   const year = new Date().getFullYear();
 
-  // shortcut: gender only lives in this page until the Profile form saves it on the server (#11).
-  const [gender, setGender] = useState<Gender>(user.gender);
-  const framed = { ...user, gender };
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState('');
+  const changeGender = (gender: Gender) => {
+    setSaving(true);
+    setNotice('');
+    saveProfile({ gender, birthdate: user.birthdate })
+      .then(onUser)
+      .catch((e: Error) => setNotice(e.message))
+      .finally(() => setSaving(false));
+  };
 
   return (
     <div className="app">
@@ -37,7 +45,7 @@ function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
           ))}
         </nav>
         <div className="user">
-          <select className="select-control" value={gender} onChange={(e) => setGender(e.target.value as Gender)} aria-label="Body frame gender" title="Body frame">
+          <select className="select-control" disabled={saving} value={user.gender} onChange={(e) => changeGender(e.target.value as Gender)} aria-label="Body frame gender" title="Body frame">
             <option value="male">♂ Male</option>
             <option value="female">♀ Female</option>
           </select>
@@ -51,7 +59,8 @@ function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
       </header>
 
       <main className="content">
-        {tab === 'body' && <BodyTab user={framed} year={year} months={data.months} onSave={setMonth} />}
+        {notice && <p className="error" role="alert">{notice}</p>}
+        {tab === 'body' && <BodyTab user={user} year={year} months={data.months} onSave={setMonth} />}
         {tab === 'evolution' && <EvolutionTab year={year} months={data.months} />}
         {tab === 'pressure' && <PressureTab readings={data.pressure} onAdd={addReading} onRemove={removeReading} />}
       </main>
@@ -61,25 +70,27 @@ function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
 
 export default function App() {
   // undefined: still asking the server; null: nobody signed in.
-  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [error, setError] = useState('');
 
   useEffect(() => {
     fetchMe()
-      .then((u) => setUser(u ?? null))
+      .then((m) => setMe(m ?? null))
       .catch((e: Error) => setError(e.message));
   }, []);
 
   if (error) return <main className="auth"><p className="error" role="alert">{error}</p></main>;
-  if (user === undefined) return null;
-  if (!user) return <SignInScreen />;
+  if (me === undefined) return null;
+  if (!me) return <SignInScreen />;
+  if (!hasProfile(me)) return <ProfileForm name={me.name} onSaved={setMe} />;
   return (
     <Shell
-      key={user.id}
-      user={user}
+      key={me.id}
+      user={toUser(me)}
+      onUser={setMe}
       onLogout={async () => {
         await logout();
-        setUser(null);
+        setMe(null);
       }}
     />
   );
