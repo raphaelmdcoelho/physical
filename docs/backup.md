@@ -28,13 +28,23 @@ A backup on the same disk does not survive losing the disk. Copy the folder some
 
 ## Restore
 
+On the VPS, run these from `/opt/physcal/app` and read `docker compose` as
+
+```sh
+docker compose --env-file /opt/physcal/.env -f docker-compose.yml -f docker-compose.prod.yml
+```
+
+and `backups` as `/opt/physcal/backups`. On your own machine, plain `docker compose` and `./backups` are right.
+
 1. Stop the app: `docker compose stop`.
 2. Put the chosen copy in place of the database. The live file is in the `physcal-data` volume as `/data/physcal.db`; remove its `-wal` and `-shm` files too:
 
    ```sh
-   docker compose run --rm --no-deps -v "$PWD/backups:/b:ro" --entrypoint sh physcal \
+   docker compose run --rm --no-deps -v /opt/physcal/backups:/b:ro --entrypoint sh physcal \
      -c 'rm -f /data/physcal.db-wal /data/physcal.db-shm && cp /b/physcal-YYYY-MM-DD.db /data/physcal.db'
    ```
+
+   (Locally, use `-v "$PWD/backups:/b:ro"`.)
 
 3. Start it: `docker compose up -d`. Migrations run at start, so a copy from an older version is brought up to date.
 
