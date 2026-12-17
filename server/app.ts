@@ -2,6 +2,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import type Database from 'better-sqlite3';
 import { Hono } from 'hono';
 import { registerAuth, type IdentityProvider } from './auth.ts';
+import { registerProfile } from './profile.ts';
 
 interface Options {
   db: Database.Database;
@@ -25,6 +26,7 @@ export function createApp({ db, idp, publicUrl, now = Date.now, staticDir }: Opt
     }
   });
   registerAuth(app, { db, idp, publicUrl, now });
+  registerProfile(app, { db, now });
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
 
   if (staticDir) {

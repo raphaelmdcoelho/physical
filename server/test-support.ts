@@ -30,3 +30,13 @@ export function testApp(opts: { publicUrl?: string } = {}) {
   const app = createApp({ db, idp, publicUrl: opts.publicUrl ?? 'http://physcal.test', now: () => clock.now });
   return { app, db, idp, clock };
 }
+
+export type Harness = ReturnType<typeof testApp>;
+
+/** Runs a whole sign-in and returns the cookie header to send on later requests. */
+export async function signIn(h: Harness) {
+  await h.app.request('/auth/login');
+  const { state } = h.idp.started.at(-1)!;
+  const res = await h.app.request(`/auth/callback?code=abc&state=${state}`);
+  return `physcal_session=${/physcal_session=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1]}`;
+}
