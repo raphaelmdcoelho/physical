@@ -64,19 +64,3 @@ export async function saveMonth(key: string, entry: MonthEntry): Promise<MonthEn
   }
   return (await res.json()) as MonthEntry;
 }
-
-export interface ImportResult {
-  months: { added: number; skipped: number };
-  readings: { added: number; skipped: number };
-  /** Neck and shoulder values from the old site, which the app no longer tracks. */
-  ignoredMeasures: number;
-}
-
-/** Sends an export file from the old site as it is; the server checks all of it before storing any of it. */
-export async function importFile(text: string): Promise<ImportResult> {
-  const res = await fetch('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: text });
-  if (res.ok) return (await res.json()) as ImportResult;
-  if (res.status === 413) throw new Error('The file is too large to import.');
-  const detail = res.status === 400 ? ((await res.json().catch(() => ({}))) as { detail?: string }).detail : undefined;
-  throw new Error(detail ? `Nothing was imported. ${detail}` : failed('import the file', res).message);
-}

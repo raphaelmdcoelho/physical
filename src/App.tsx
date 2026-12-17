@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import ImportButton from './components/ImportButton';
 import ProfileForm from './components/ProfileForm';
 import SignInScreen from './components/SignInScreen';
 import Logo from './components/Logo';
@@ -20,11 +19,10 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
   const [tab, setTab] = useState<TabId>('body');
   const [months, setMonths] = useState<Record<string, MonthEntry>>();
   const [monthsError, setMonthsError] = useState('');
-  const [reloads, setReloads] = useState(0); // bumped after an import, to fetch everything again
   useEffect(() => {
     setMonthsError('');
     listMonths().then(setMonths).catch((e: Error) => setMonthsError(e.message));
-  }, [reloads]);
+  }, []);
   const setMonth = async (key: string, entry: MonthEntry) => {
     const saved = await saveMonth(key, entry);
     setMonths((m) => ({ ...m, [key]: saved }));
@@ -32,13 +30,13 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
   const year = new Date().getFullYear();
 
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<{ ok: boolean; text: string }>();
+  const [notice, setNotice] = useState('');
   const changeGender = (gender: Gender) => {
     setSaving(true);
-    setNotice(undefined);
+    setNotice('');
     saveProfile({ gender, birthdate: user.birthdate })
       .then(onUser)
-      .catch((e: Error) => setNotice({ ok: false, text: e.message }))
+      .catch((e: Error) => setNotice(e.message))
       .finally(() => setSaving(false));
   };
 
@@ -48,7 +46,7 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
         <Logo />
         <nav className="tabs" aria-label="Sections">
           {TABS.map((t) => (
-            <button key={t.id} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
+            <button key={t.id} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => { setTab(t.id); setNotice(''); }}>
               {t.label}
             </button>
           ))}
@@ -58,7 +56,6 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
             <option value="male">♂ Male</option>
             <option value="female">♀ Female</option>
           </select>
-          <ImportButton onDone={() => setReloads((n) => n + 1)} onMessage={setNotice} />
           <button className="gr-button" data-variant="secondary" onClick={onLogout} title={user.email}>
             Log out
           </button>
@@ -66,11 +63,11 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
       </header>
 
       <main className="content">
-        {notice && <p className={notice.ok ? 'muted' : 'error'} role={notice.ok ? 'status' : 'alert'}>{notice.text}</p>}
+        {notice && <p className="error" role="alert">{notice}</p>}
         {monthsError && <p className="error" role="alert">{monthsError}</p>}
         {tab === 'body' && months && <BodyTab user={user} year={year} months={months} onSave={setMonth} />}
         {tab === 'evolution' && months && <EvolutionTab year={year} months={months} />}
-        {tab === 'pressure' && <PressureTab key={reloads} />}
+        {tab === 'pressure' && <PressureTab />}
       </main>
     </div>
   );
