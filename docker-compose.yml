@@ -9,9 +9,11 @@ services:
       GARMR_ISSUER: ${GARMR_ISSUER:?set GARMR_ISSUER in .env}
       GARMR_CLIENT_ID: ${GARMR_CLIENT_ID:?set GARMR_CLIENT_ID in .env}
       GARMR_CLIENT_SECRET: ${GARMR_CLIENT_SECRET:?set GARMR_CLIENT_SECRET in .env}
+      PHYSCAL_BACKUP_DIR: /backups
     ports:
       - "3000:3000"
     volumes:
       - physcal-data:/data
+      - ./backups:/backups # daily copies land here; copy them off this machine yourself (docs/backup.md)
 volumes:
   physcal-data:

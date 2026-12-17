@@ -14,7 +14,7 @@ COPY --from=build /app/dist dist
 COPY server server
 COPY package.json ./
 # Node 24 runs the TypeScript server directly (type stripping), so there is no server build step.
-RUN mkdir /data && chown node /data
+RUN mkdir /data /backups && chown node /data /backups
 USER node
 EXPOSE 3000
 CMD ["node", "server/main.ts"]

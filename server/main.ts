@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs';
 import type { Server } from 'node:http';
 import { dirname } from 'node:path';
 import { createApp } from './app.ts';
+import { backupIfDue } from './backup.ts';
 import { createGarmr } from './garmr.ts';
 import { migrate } from './migrate.ts';
 
@@ -22,6 +23,22 @@ const db = new Database(dbPath);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 migrate(db);
+
+// One copy a day: checked hourly, so it is made soon after UTC midnight, or at startup if that was missed.
+const backupDir = process.env.PHYSCAL_BACKUP_DIR;
+if (backupDir) {
+  const run = () => {
+    try {
+      if (backupIfDue(db, backupDir, new Date())) console.log(`Backup made in ${backupDir}`);
+    } catch (err) {
+      console.error(`Backup failed. Is ${backupDir} writable by the app (uid 1000)? See docs/backup.md.`, err);
+    }
+  };
+  run();
+  setInterval(run, 60 * 60 * 1000).unref();
+} else {
+  console.warn('PHYSCAL_BACKUP_DIR is not set: no backups will be made');
+}
 
 const app = createApp({
   db,
