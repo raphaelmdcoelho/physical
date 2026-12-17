@@ -1,4 +1,4 @@
-import type { Gender, PressureReading, User } from './types';
+import type { Gender, MonthEntry, PressureReading, User } from './types';
 
 /** The signed-in User as the server knows them; gender and birthdate are null until the Profile form is done. */
 export type Me = Omit<User, 'id' | 'gender' | 'birthdate'> & { id: number; gender: Gender | null; birthdate: string | null };
@@ -46,4 +46,21 @@ export async function createReading(reading: NewReading): Promise<PressureReadin
 export async function deleteReading(id: string): Promise<void> {
   const res = await fetch(`/api/readings/${encodeURIComponent(id)}`, { method: 'DELETE' });
   if (!res.ok && res.status !== 404) throw failed('delete the reading', res);
+}
+
+/** Every Month Entry of the signed-in User, keyed by YYYY-MM. */
+export async function listMonths(): Promise<Record<string, MonthEntry>> {
+  const res = await fetch('/api/months');
+  if (!res.ok) throw failed('load your measures', res);
+  return (await res.json()) as Record<string, MonthEntry>;
+}
+
+export async function saveMonth(key: string, entry: MonthEntry): Promise<MonthEntry> {
+  const res = await fetch(`/api/months/${key}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(entry) });
+  if (!res.ok) {
+    throw res.status === 400
+      ? new Error('Some values are out of range (weight 20–500 kg, height 50–260 cm, body fat 1–75 %, measures 5–300 cm).')
+      : failed('save your measures', res);
+  }
+  return (await res.json()) as MonthEntry;
 }
