@@ -45,8 +45,6 @@ const LAYOUT = {
   female: { spots: FEMALE_SPOTS, left: 24, width: 52, aspect: '100 / 78' },
 } as const;
 
-const base = import.meta.env.BASE_URL;
-
 interface Props {
   gender: Gender;
   entry?: MonthEntry;
@@ -65,7 +63,7 @@ export default function BodyFigure({ gender, entry, onEdit }: Props) {
     <div className="figure-wrap">
       <div className="stage" style={{ aspectRatio: aspect }}>
         <div className="figure" style={{ left: `${left}%`, width: `${width}%` }}>
-          <img className="figure-img" src={`${base}body/${gender}-body.png`} alt={`${gender === 'male' ? 'Male' : 'Female'} muscle map`} />
+          <img className="figure-img" src={`/body/${gender}-body.png`} alt={`${gender === 'male' ? 'Male' : 'Female'} muscle map`} />
           {spots.map((s) => (
             <span key={s.key} className={`dot ${entry?.measures[s.key] ? 'has' : ''}`} style={{ left: `${s.x}%`, top: `${s.y}%` }} />
           ))}

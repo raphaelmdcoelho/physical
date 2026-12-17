@@ -34,6 +34,7 @@ export function createApp({ db, idp, publicUrl, now = Date.now, staticDir }: Opt
   registerMonths(app, { db, now });
   registerImport(app, { db, now });
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
+  app.all('/auth/*', (c) => c.json({ error: 'not_found' }, 404)); // a mistyped sign-in URL must not look like a page that loaded
 
   if (staticDir) {
     app.use('*', serveStatic({ root: staticDir }));
