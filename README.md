@@ -1,33 +1,43 @@
 # Physcal
 
-Track your muscle measures by month, see your evolution over the year and log blood pressure by day.
-Responsive (browser, tablet, phone). Built with Vite + React + TypeScript.
+Track your muscle measures by month, see your evolution over the year and log blood pressure by day. Responsive (browser, tablet, phone).
 
 ## Features
 
-- **Body** – month selector (current year), muscle map (front/back) with per-muscle callouts, a form to update values, and calculated info (BMI, healthy weight range, waist/hip, waist/height, BMR, lean mass, left/right symmetry).
-- **Evolution** – monthly line chart of the muscles you pick, plus weight.
-- **Pressure** – log blood pressure readings, daily-average chart and history with classification.
-- Login/sign-up with gender choice (male frame is the anatomical map; female is a simple placeholder frame for now).
+- **Body**: pick a month, see the body figure with a callout per measure, update the values, and read the calculated info (BMI, healthy weight range, waist/hip, waist/height, BMR, lean mass, left/right symmetry).
+- **Evolution**: a monthly line chart of the measures you pick, plus weight.
+- **Pressure**: log blood-pressure readings, see the daily-average chart and the history with classification.
+- **Sign-in** goes through [Garmr](https://github.com/raphaelmdcoelho/garmr), the single sign-on service for these apps. After the first sign-in you give your gender and birth date, which the body stats need.
 
-> Accounts and data are stored in the browser's `localStorage` (passwords hashed with PBKDF2). `src/lib/storage.ts` is the single persistence seam if you want to swap in a real backend.
+## How it is built
+
+One Node/TypeScript container serves the React app and a small JSON API, with data in SQLite.
+
+- `src/`: the React app (Vite). `src/lib/calc.ts` holds the body and blood-pressure formulas.
+- `server/`: the Hono server: sign-in against Garmr (`auth.ts`, `garmr.ts`), the API (`profile.ts`, `months.ts`, `readings.ts`), SQL migrations in `server/migrations/`, and the daily backup (`backup.ts`).
+- `GLOSSARY.md` has the project's vocabulary; `docs/adr/` records the decisions.
 
 ## Development
 
 ```bash
-npm install     # also installs the Husky git hooks
-npm run dev
+npm install          # also installs the Husky git hooks
 npm test
 npm run build
 ```
 
-## Conventional commits
+Signing in needs a Garmr to talk to. Register Physcal there as a Client App with the redirect URL `http://localhost:5173/auth/callback`, grant yourself Access, and copy `.env.example` to `.env` with `PHYSCAL_PUBLIC_URL=http://localhost:5173` and the Garmr values. Then run the server (it reads `.env` itself) and the app in two terminals:
 
-Husky runs `commitlint` (`@commitlint/config-conventional`) on every commit message and `npm test` before each commit.
-Example: `feat(body): add symmetry card`.
+```bash
+npm run dev:server    # the API on :3000
+npm run dev           # the app on :5173, forwarding /api and /auth to the server
+```
 
-## Deploy (GitHub Pages)
+Open http://localhost:5173. To run it the way the VPS does, set `PHYSCAL_PUBLIC_URL=http://localhost:3000` (and register that redirect URL) and run `docker compose up`.
 
-`.github/workflows/deploy.yml` builds and deploys `dist/` on every push to `main`.
-In the repo go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-The build uses a relative base, so it works under `https://<user>.github.io/<repo>/`.
+## Commits
+
+Husky runs `commitlint` (`@commitlint/config-conventional`) on every commit message and `npm test` before each commit. Example: `feat(body): add symmetry card`.
+
+## Deploy and backups
+
+A push to `main` runs the tests and deploys to the VPS: see [docs/deploy.md](docs/deploy.md) for the setup and [docs/backup.md](docs/backup.md) for backups and restoring.
