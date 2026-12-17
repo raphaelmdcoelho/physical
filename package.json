@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:server": "node --watch server/main.ts",
+    "start": "node server/main.ts",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
@@ -13,6 +15,9 @@
   "dependencies": {
     "@grass-ds/css": "^0.6.0",
     "@grass-ds/tokens": "^0.6.0",
+    "@hono/node-server": "^2.1.13",
+    "better-sqlite3": "^13.2.0",
+    "hono": "^5.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "^3.10.1"
@@ -20,6 +25,8 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
