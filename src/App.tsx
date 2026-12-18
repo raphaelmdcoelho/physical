@@ -52,6 +52,7 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
           ))}
         </nav>
         <div className="user">
+          <span className="user-name" title={user.email}>{user.name}</span>
           <select className="select-control" disabled={saving} value={user.gender} onChange={(e) => changeGender(e.target.value as Gender)} aria-label="Body frame gender" title="Body frame">
             <option value="male">♂ Male</option>
             <option value="female">♀ Female</option>
