@@ -17,7 +17,7 @@ const toReading = ({ pulse, ...r }: Row) => (pulse === null ? r : { ...r, pulse 
 const isInt = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 
 /** The Reading to store, or undefined when anything in the body is off. Same ranges as the form. */
-function parseReading(body: unknown, now: number) {
+export function parseReading(body: unknown, now: number) {
   const { date, time, systolic, diastolic, pulse } = (typeof body === 'object' && body !== null ? body : {}) as Record<string, unknown>;
   const valid =
     isPastDate(date, now) &&
