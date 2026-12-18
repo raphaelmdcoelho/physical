@@ -27,6 +27,8 @@ export function createGarmr({ issuer, clientId, clientSecret, publicUrl }: Optio
       }));
 
   return {
+    logoutUrl: new URL('/logout', issuer).href,
+
     async authorizationUrl({ state, nonce, codeVerifier }) {
       return oidc.buildAuthorizationUrl(await config(), {
         redirect_uri: redirectUri,

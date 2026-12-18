@@ -8,6 +8,7 @@ export function fakeIdp() {
   const idp: IdentityProvider & { started: LoginAttempt[]; checked: { url: URL; attempt: LoginAttempt }[]; result: Identity | Error } = {
     started: [] as LoginAttempt[],
     checked: [] as { url: URL; attempt: LoginAttempt }[],
+    logoutUrl: 'https://garmr.test/logout',
     result: { sub: 'garmr-1', email: 'ana@example.com', name: 'Ana' } as Identity | Error,
     async authorizationUrl(attempt: LoginAttempt) {
       idp.started.push(attempt);

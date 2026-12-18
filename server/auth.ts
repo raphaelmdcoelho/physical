@@ -21,6 +21,8 @@ export interface IdentityProvider {
   authorizationUrl(attempt: LoginAttempt): Promise<URL>;
   /** Exchanges the callback's code and checks state, nonce and PKCE; rejects if anything is off. */
   identify(callbackUrl: URL, attempt: LoginAttempt): Promise<Identity>;
+  /** Where Garmr ends its own session; without it, "Sign in" right after logging out signs the person straight back in. */
+  logoutUrl: string;
 }
 
 interface Options {
@@ -128,7 +130,7 @@ export function registerAuth(app: Hono, { db, idp, publicUrl, garmrClient, now }
     const t = getCookie(c, COOKIE);
     if (t) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hash(t));
     deleteCookie(c, COOKIE, { path: '/', secure });
-    return c.body(null, 204);
+    return c.json({ redirect: idp.logoutUrl });
   });
 
   // Garmr calls this when someone signs out there, so a Physcal session never outlives the Garmr one it came from.
