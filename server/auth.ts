@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import type { Context, Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
@@ -28,11 +28,13 @@ interface Options {
   idp: IdentityProvider;
   /** The address browsers use, e.g. https://physcal.rabb.com.br: the proxy hides it from the server's own URL. */
   publicUrl: string;
+  /** Physcal's own Garmr credentials: Garmr proves itself with them when it reports a sign-out. */
+  garmrClient: { clientId: string; clientSecret: string };
   now: () => number;
 }
 
 const COOKIE = 'physcal_session';
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // Garmr v1 has no single logout, so a revoked Access ends here at the latest
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // a backstop: Garmr normally ends sessions at sign-out, and a revoked Access ends here at the latest
 const ATTEMPT_TTL_MS = 10 * 60 * 1000;
 
 const token = () => randomBytes(32).toString('base64url'); // 43 chars: also a valid PKCE verifier
@@ -59,7 +61,7 @@ export function currentUser(db: Database.Database, c: Context, now: () => number
     .get(hash(t), now()) as SessionUser | undefined;
 }
 
-export function registerAuth(app: Hono, { db, idp, publicUrl, now }: Options) {
+export function registerAuth(app: Hono, { db, idp, publicUrl, garmrClient, now }: Options) {
   const secure = publicUrl.startsWith('https://');
   const fail = (c: Context, code: 'failed' | 'access_denied') => c.redirect(`/?auth_error=${code}`);
 
@@ -126,6 +128,17 @@ export function registerAuth(app: Hono, { db, idp, publicUrl, now }: Options) {
     const t = getCookie(c, COOKIE);
     if (t) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hash(t));
     deleteCookie(c, COOKIE, { path: '/', secure });
+    return c.body(null, 204);
+  });
+
+  // Garmr calls this when someone signs out there, so a Physcal session never outlives the Garmr one it came from.
+  app.post('/auth/backchannel-logout', async (c) => {
+    const expected = hash(`Basic ${Buffer.from(`${garmrClient.clientId}:${garmrClient.clientSecret}`).toString('base64')}`);
+    const given = hash(c.req.header('authorization') ?? '');
+    if (!timingSafeEqual(Buffer.from(expected), Buffer.from(given))) return c.body(null, 401);
+    const sub = String((await c.req.parseBody()).sub ?? '');
+    if (!sub) return c.body(null, 400);
+    db.prepare('DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE garmr_sub = ?)').run(sub);
     return c.body(null, 204);
   });
 

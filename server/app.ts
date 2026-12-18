@@ -11,12 +11,13 @@ interface Options {
   idp: IdentityProvider;
   /** The address browsers use, e.g. https://physcal.rabb.com.br */
   publicUrl: string;
+  garmrClient: { clientId: string; clientSecret: string };
   now?: () => number;
   /** Built SPA, relative to the working directory (the Node adapter requires a relative path). Omit in tests. */
   staticDir?: string;
 }
 
-export function createApp({ db, idp, publicUrl, now = Date.now, staticDir }: Options) {
+export function createApp({ db, idp, publicUrl, garmrClient, now = Date.now, staticDir }: Options) {
   const app = new Hono();
 
   app.get('/api/health', (c) => {
@@ -27,7 +28,7 @@ export function createApp({ db, idp, publicUrl, now = Date.now, staticDir }: Opt
       return c.json({ status: 'error' }, 503);
     }
   });
-  registerAuth(app, { db, idp, publicUrl, now });
+  registerAuth(app, { db, idp, publicUrl, garmrClient, now });
   registerProfile(app, { db, now });
   registerReadings(app, { db, now });
   registerMonths(app, { db, now });

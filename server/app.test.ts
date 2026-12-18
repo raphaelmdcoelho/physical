@@ -1,9 +1,9 @@
 import Database from 'better-sqlite3';
 import { describe, expect, it } from 'vitest';
 import { createApp } from './app.ts';
-import { fakeIdp } from './test-support.ts';
+import { fakeIdp, GARMR_CLIENT } from './test-support.ts';
 
-const appFor = (db: Database.Database) => createApp({ db, idp: fakeIdp(), publicUrl: 'http://physcal.test' });
+const appFor = (db: Database.Database) => createApp({ db, idp: fakeIdp(), publicUrl: 'http://physcal.test', garmrClient: GARMR_CLIENT });
 
 describe('API', () => {
   it('reports healthy while the database answers', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { signIn, testApp, type Harness } from './test-support.ts';
+import { garmrAuth, signIn, testApp, type Harness } from './test-support.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -178,5 +178,42 @@ describe('log out', () => {
 
   it('is harmless without a session', async () => {
     expect((await testApp().app.request('/auth/logout', { method: 'POST' })).status).toBe(204);
+  });
+});
+
+describe('Garmr reports a sign-out', () => {
+  const notice = (h: Harness, sub: string, authorization = garmrAuth) =>
+    h.app.request('/auth/backchannel-logout', {
+      method: 'POST',
+      headers: { authorization, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ sub }),
+    });
+
+  it('ends every session of that User, on every device, and leaves other Users alone', async () => {
+    const h = testApp();
+    const laptop = await signIn(h);
+    const phone = await signIn(h);
+    h.idp.result = { sub: 'garmr-2', email: 'bia@example.com', name: 'Bia' };
+    const bia = await signIn(h);
+
+    expect((await notice(h, 'garmr-1')).status).toBe(204);
+
+    for (const cookie of [laptop, phone]) expect((await h.app.request('/api/me', { headers: { cookie } })).status).toBe(401);
+    expect((await h.app.request('/api/me', { headers: { cookie: bia } })).status).toBe(200);
+  });
+
+  it('refuses anyone who cannot prove they are Garmr, and changes nothing', async () => {
+    const h = testApp();
+    const cookie = await signIn(h);
+
+    for (const authorization of ['', 'Basic bm9wZTpub3Bl', `${garmrAuth}x`]) {
+      expect((await notice(h, 'garmr-1', authorization)).status).toBe(401);
+    }
+
+    expect((await h.app.request('/api/me', { headers: { cookie } })).status).toBe(200);
+  });
+
+  it('answers 400 when no User is named', async () => {
+    expect((await notice(testApp(), '')).status).toBe(400);
   });
 });

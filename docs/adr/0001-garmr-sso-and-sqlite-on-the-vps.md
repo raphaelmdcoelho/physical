@@ -5,6 +5,6 @@ Physcal moves from a static GitHub Pages site with browser-only storage to one N
 ## Consequences
 
 - Physcal's own accounts and password hashing are gone; Access to Physcal is granted in Garmr.
-- Garmr v1 has no single logout, so logging out of Physcal does not end the Garmr session.
+- Logging out of Physcal does not end the Garmr session. The other way round works: Garmr tells Physcal (`/auth/backchannel-logout`) when someone signs out, and the Launcher opens Physcal through `/auth/login`, so a leftover Physcal cookie can never show one person another's account.
 - Data now lives in one SQLite file on the VPS and needs its own backup.
 - Physcal is no longer deployable without the VPS, Garmr and the proxy being up.

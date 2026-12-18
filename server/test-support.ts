@@ -22,12 +22,15 @@ export function fakeIdp() {
   return idp;
 }
 
+export const GARMR_CLIENT = { clientId: 'physcal-id', clientSecret: 'physcal-secret' };
+export const garmrAuth = `Basic ${Buffer.from('physcal-id:physcal-secret').toString('base64')}`;
+
 export function testApp(opts: { publicUrl?: string } = {}) {
   const db = new Database(':memory:');
   migrate(db);
   const idp = fakeIdp();
   const clock = { now: 1_800_000_000_000 };
-  const app = createApp({ db, idp, publicUrl: opts.publicUrl ?? 'http://physcal.test', now: () => clock.now });
+  const app = createApp({ db, idp, publicUrl: opts.publicUrl ?? 'http://physcal.test', garmrClient: GARMR_CLIENT, now: () => clock.now });
   return { app, db, idp, clock };
 }
 

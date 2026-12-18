@@ -14,7 +14,7 @@ A push to `main` runs the tests and the build (`.github/workflows/ci.yml`). If t
 1. **DNS**: an A record for `physcal.rabb.com.br` pointing at the VPS.
 
 2. **Garmr** (admin screens at `https://auth.rabb.com.br/admin`):
-   - Client Apps: register **Physcal** with the redirect URL `https://physcal.rabb.com.br/auth/callback`. Copy the client id and the secret; the secret is shown only once.
+   - Client Apps: register **Physcal** with the redirect URL `https://physcal.rabb.com.br/auth/callback`, the **login URL** `https://physcal.rabb.com.br/auth/login` (the Launcher opens Physcal there, so Garmr, not an old cookie, decides who is signed in) and the **logout URL** `https://physcal.rabb.com.br/auth/backchannel-logout` (Garmr calls it when someone signs out). Copy the client id and the secret; the secret is shown only once.
    - Access: tick Physcal for yourself and anyone else who should use it.
 
 3. **On the VPS**:
@@ -45,6 +45,7 @@ A push to `main` runs the tests and the build (`.github/workflows/ci.yml`). If t
 
 - **Changing `.env`**: edit it on the VPS, then run `docker compose --env-file /opt/physcal/.env -f docker-compose.yml -f docker-compose.prod.yml up -d` in `/opt/physcal/app`.
 - **Garmr outage**: signed-in people stay signed in (sessions are Physcal's own, 7 days); nobody can sign in until Garmr is back.
+- **Signing out of Garmr** ends that person's Physcal sessions at once (Garmr calls the logout URL). If Physcal was down at that moment, the session lapses within 7 days, but opening Physcal from the Launcher still starts a fresh sign-in.
 - **Revoking Access in Garmr** stops new sign-ins at once but does not end an existing Physcal session; it lapses within 7 days.
 - **No rollback step**: if the new container does not become healthy, the job fails but the container is not stopped, and it may keep taking requests. Look at its logs (`docker compose ... logs physcal`), then fix and push again, or check out the previous commit and run the workflow.
 - **Backups**: see `backup.md`, which also covers restoring on the VPS. Copy them off the VPS yourself.

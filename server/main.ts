@@ -43,6 +43,7 @@ if (backupDir) {
 const app = createApp({
   db,
   publicUrl,
+  garmrClient: { clientId: process.env.GARMR_CLIENT_ID!, clientSecret: process.env.GARMR_CLIENT_SECRET! },
   staticDir: 'dist',
   idp: createGarmr({
     issuer: process.env.GARMR_ISSUER!,
