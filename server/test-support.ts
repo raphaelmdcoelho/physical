@@ -30,7 +30,7 @@ export function testApp(opts: { publicUrl?: string } = {}) {
   migrate(db);
   const idp = fakeIdp();
   const clock = { now: 1_800_000_000_000 };
-  const app = createApp({ db, idp, publicUrl: opts.publicUrl ?? 'http://physcal.test', garmrClient: GARMR_CLIENT, now: () => clock.now });
+  const app = createApp({ db, idp, publicUrl: opts.publicUrl ?? 'http://physcal.test', garmrClient: GARMR_CLIENT, garmrLogoutUrl: 'https://garmr.test/logout', now: () => clock.now });
   return { app, db, idp, clock };
 }
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createApp } from './app.ts';
 import { fakeIdp, GARMR_CLIENT } from './test-support.ts';
 
-const appFor = (db: Database.Database) => createApp({ db, idp: fakeIdp(), publicUrl: 'http://physcal.test', garmrClient: GARMR_CLIENT });
+const appFor = (db: Database.Database) => createApp({ db, idp: fakeIdp(), publicUrl: 'http://physcal.test', garmrClient: GARMR_CLIENT, garmrLogoutUrl: 'https://garmr.test/logout' });
 
 describe('API', () => {
   it('reports healthy while the database answers', async () => {

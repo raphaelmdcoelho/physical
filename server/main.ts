@@ -44,6 +44,7 @@ const app = createApp({
   db,
   publicUrl,
   garmrClient: { clientId: process.env.GARMR_CLIENT_ID!, clientSecret: process.env.GARMR_CLIENT_SECRET! },
+  garmrLogoutUrl: new URL('/logout', process.env.GARMR_ISSUER!).href,
   staticDir: 'dist',
   idp: createGarmr({
     issuer: process.env.GARMR_ISSUER!,

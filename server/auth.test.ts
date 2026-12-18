@@ -171,13 +171,14 @@ describe('log out', () => {
 
     const res = await h.app.request('/auth/logout', { method: 'POST', headers: { cookie } });
 
-    expect(res.status).toBe(204);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ redirect: 'https://garmr.test/logout' }); // Garmr ends its session too
     expect(res.headers.get('set-cookie')).toMatch(/physcal_session=;|Max-Age=0/i);
     expect((await h.app.request('/api/me', { headers: { cookie } })).status).toBe(401);
   });
 
   it('is harmless without a session', async () => {
-    expect((await testApp().app.request('/auth/logout', { method: 'POST' })).status).toBe(204);
+    expect((await testApp().app.request('/auth/logout', { method: 'POST' })).status).toBe(200);
   });
 });
 

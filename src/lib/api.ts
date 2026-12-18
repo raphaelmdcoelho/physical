@@ -24,7 +24,11 @@ export async function saveProfile(profile: { gender: Gender; birthdate: string }
   return (await res.json()) as Me;
 }
 
-export const logout = () => fetch('/auth/logout', { method: 'POST' });
+/** Ends the Physcal session and returns where to go next: Garmr, which ends its own session too. */
+export async function logout(): Promise<string> {
+  const res = await fetch('/auth/logout', { method: 'POST' });
+  return ((await res.json()) as { redirect: string }).redirect;
+}
 
 export type NewReading = Omit<PressureReading, 'id'>;
 

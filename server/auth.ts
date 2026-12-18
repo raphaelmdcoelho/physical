@@ -30,6 +30,8 @@ interface Options {
   publicUrl: string;
   /** Physcal's own Garmr credentials: Garmr proves itself with them when it reports a sign-out. */
   garmrClient: { clientId: string; clientSecret: string };
+  /** Where the browser goes after leaving Physcal: Garmr ends its own session there, so the next visit needs a real sign-in. */
+  garmrLogoutUrl: string;
   now: () => number;
 }
 
@@ -61,7 +63,7 @@ export function currentUser(db: Database.Database, c: Context, now: () => number
     .get(hash(t), now()) as SessionUser | undefined;
 }
 
-export function registerAuth(app: Hono, { db, idp, publicUrl, garmrClient, now }: Options) {
+export function registerAuth(app: Hono, { db, idp, publicUrl, garmrClient, garmrLogoutUrl, now }: Options) {
   const secure = publicUrl.startsWith('https://');
   const fail = (c: Context, code: 'failed' | 'access_denied') => c.redirect(`/?auth_error=${code}`);
 
@@ -128,7 +130,7 @@ export function registerAuth(app: Hono, { db, idp, publicUrl, garmrClient, now }
     const t = getCookie(c, COOKIE);
     if (t) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hash(t));
     deleteCookie(c, COOKIE, { path: '/', secure });
-    return c.body(null, 204);
+    return c.json({ redirect: garmrLogoutUrl });
   });
 
   // Garmr calls this when someone signs out there, so a Physcal session never outlives the Garmr one it came from.
