@@ -98,8 +98,7 @@ export default function App() {
       user={toUser(me)}
       onUser={setMe}
       onLogout={async () => {
-        await logout();
-        setMe(null);
+        window.location.href = await logout();
       }}
     />
   );
