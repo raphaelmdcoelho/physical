@@ -32,10 +32,8 @@ h3 { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: 
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 18px; padding: 12px max(16px, 4vw);
   background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
 }
-.tabs { display: flex; gap: 4px; margin-right: auto; }
-.tabs button, .seg button, .chip { font: inherit; cursor: pointer; }
-.tabs button { background: transparent; border: 0; padding: 9px 14px; border-radius: 12px; color: var(--muted); font-weight: 600; }
-.tabs button.on { color: var(--text); background: var(--surface-2); box-shadow: inset 0 -2px 0 var(--accent); }
+.tabs { margin-right: auto; }
+.seg button, .chip { font: inherit; cursor: pointer; }
 .user { display: flex; gap: 8px; align-items: center; }
 .user select { width: auto; }
 .user-name { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -49,7 +47,7 @@ h3 { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: 
     position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--surface) 95%, transparent); backdrop-filter: blur(14px); border-top: 1px solid var(--line); justify-content: space-around;
   }
-  .tabs button { flex: 1; font-size: 13px; padding: 10px 4px; }
+  .tabs .gr-tabs__tab { flex: 1; }
   .content { padding-bottom: 96px; }
 }
 

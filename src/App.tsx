@@ -18,6 +18,16 @@ type TabId = (typeof TABS)[number]['id'];
 
 function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => void; onLogout: () => void }) {
   const [tab, setTab] = useState<TabId>('body');
+  // Arrow keys, Home and End move between tabs (the grass-ds tabs leave this to the app).
+  const onTabKey = (e: React.KeyboardEvent) => {
+    const i = TABS.findIndex((t) => t.id === tab);
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const id = TABS[(next + TABS.length) % TABS.length].id;
+    setTab(id);
+    document.getElementById(`tab-${id}`)?.focus();
+  };
   const [months, setMonths] = useState<Record<string, MonthEntry>>();
   const [monthsError, setMonthsError] = useState('');
   const [reloads, setReloads] = useState(0); // bumped after an import, to fetch everything again
@@ -46,13 +56,13 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
     <div className="app">
       <header className="topbar">
         <Logo />
-        <nav className="tabs" aria-label="Sections">
+        <div className="gr-tabs__list tabs" role="tablist" aria-label="Sections" onKeyDown={onTabKey}>
           {TABS.map((t) => (
-            <button key={t.id} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
+            <button key={t.id} id={`tab-${t.id}`} className="gr-tabs__tab" role="tab" type="button" aria-controls="panel" aria-selected={tab === t.id} tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)}>
               {t.label}
             </button>
           ))}
-        </nav>
+        </div>
         <div className="user">
           <span className="user-name" title={user.email}>{user.name}</span>
           <select className="select-control" disabled={saving} value={user.gender} onChange={(e) => changeGender(e.target.value as Gender)} aria-label="Body frame gender" title="Body frame">
@@ -66,7 +76,7 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
         </div>
       </header>
 
-      <main className="content">
+      <main className="content gr-tabs__panel" role="tabpanel" id="panel" aria-labelledby={`tab-${tab}`}>
         {notice && <p className={notice.ok ? 'muted' : 'error'} role={notice.ok ? 'status' : 'alert'}>{notice.text}</p>}
         {monthsError && <p className="error" role="alert">{monthsError}</p>}
         {tab === 'body' && months && <BodyTab user={user} year={year} months={months} onSave={setMonth} />}
