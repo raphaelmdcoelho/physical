@@ -69,7 +69,7 @@ h3 { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: 
 
 /* body tab */
 .toolbar { display: flex; gap: 10px; margin-bottom: 16px; max-width: 420px; align-items: center; }
-.select { flex: 1; }
+.toolbar .gr-field { flex: 1; }
 .figure-wrap { display: grid; gap: 14px; justify-items: center; }
 .stage { position: relative; width: min(100%, 640px); }
 .figure { position: absolute; top: 0; bottom: 0; }
@@ -123,11 +123,6 @@ h3 { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: 
 .history strong { font-size: 18px; }
 
 /* controls without a grass-ds component */
-.select { flex: 1; }
-.select-control {
-  font: inherit; color: var(--text); background: var(--gr-color-surface-default); border: 1px solid var(--gr-color-border-strong);
-  border-radius: var(--gr-radius-control); padding: var(--gr-space-2) var(--gr-space-3); min-height: 2.75rem; width: 100%;
-}
 .icon-btn { background: transparent; border: 0; color: var(--muted); border-radius: var(--gr-radius-control); min-width: 2.5rem; min-height: 2.5rem; cursor: pointer; }
 .icon-btn:hover { color: var(--text); background: var(--surface-2); }
 .grass-dialog-form { display: contents; }
