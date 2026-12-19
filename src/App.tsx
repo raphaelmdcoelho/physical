@@ -56,13 +56,6 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
     <div className="app">
       <header className="topbar">
         <Logo />
-        <div className="gr-tabs__list tabs" role="tablist" aria-label="Sections" onKeyDown={onTabKey}>
-          {TABS.map((t) => (
-            <button key={t.id} id={`tab-${t.id}`} className="gr-tabs__tab" role="tab" type="button" aria-controls="panel" aria-selected={tab === t.id} tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)}>
-              {t.label}
-            </button>
-          ))}
-        </div>
         <div className="user">
           <span className="user-name" title={user.email}>{user.name}</span>
           <select className="select-control" disabled={saving} value={user.gender} onChange={(e) => changeGender(e.target.value as Gender)} aria-label="Body frame gender" title="Body frame">
@@ -76,12 +69,23 @@ function Shell({ user, onUser, onLogout }: { user: User; onUser: (me: Me) => voi
         </div>
       </header>
 
-      <main className="content gr-tabs__panel" role="tabpanel" id="panel" aria-labelledby={`tab-${tab}`}>
+      <main className="content">
+        <div className="gr-tabs">
+          <div className="gr-tabs__list" role="tablist" aria-label="Sections" onKeyDown={onTabKey}>
+            {TABS.map((t) => (
+              <button key={t.id} id={`tab-${t.id}`} className="gr-tabs__tab" role="tab" type="button" aria-controls="panel" aria-selected={tab === t.id} tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div className="gr-tabs__panel" role="tabpanel" id="panel" aria-labelledby={`tab-${tab}`}>
         {notice && <p className={notice.ok ? 'muted' : 'error'} role={notice.ok ? 'status' : 'alert'}>{notice.text}</p>}
         {monthsError && <p className="error" role="alert">{monthsError}</p>}
         {tab === 'body' && months && <BodyTab user={user} year={year} months={months} onSave={setMonth} />}
         {tab === 'evolution' && months && <EvolutionTab year={year} months={months} />}
         {tab === 'pressure' && <PressureTab key={reloads} />}
+          </div>
+        </div>
       </main>
     </div>
   );
