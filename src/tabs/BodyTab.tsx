@@ -21,8 +21,8 @@ export default function BodyTab({ user, year, months, onSave }: Props) {
   return (
     <section>
       <div className="toolbar">
-        <div className="select">
-          <select className="select-control" value={month} onChange={(e) => setMonth(Number(e.target.value))} aria-label="Month">
+        <div className="gr-field">
+          <select className="gr-text-field" value={month} onChange={(e) => setMonth(Number(e.target.value))} aria-label="Month">
             {MONTH_NAMES.map((name, i) => (
               <option key={name} value={i}>
                 {name} {year}
