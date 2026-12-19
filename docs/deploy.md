@@ -41,10 +41,6 @@ A push to `main` runs the tests and the build (`.github/workflows/ci.yml`). If t
 
 7. **Check**: open `https://physcal.rabb.com.br`, sign in through Garmr, fill in the profile, and add a reading. Then, in `/opt/physcal/app`, `docker compose --env-file /opt/physcal/.env -f docker-compose.yml -f docker-compose.prod.yml ps` should show `healthy`.
 
-## Moving your old data
-
-On the old site (GitHub Pages) your data is in the browser. Use its **Export** button to download a file, then on the new site use **Import** and choose that file. Importing the same file again changes nothing.
-
 ## Things to know
 
 - **Changing `.env`**: edit it on the VPS, then run `docker compose --env-file /opt/physcal/.env -f docker-compose.yml -f docker-compose.prod.yml up -d` in `/opt/physcal/app`.

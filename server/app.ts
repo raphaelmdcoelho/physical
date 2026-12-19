@@ -2,7 +2,6 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import type Database from 'better-sqlite3';
 import { Hono } from 'hono';
 import { registerAuth, type IdentityProvider } from './auth.ts';
-import { registerImport } from './import.ts';
 import { registerMonths } from './months.ts';
 import { registerProfile } from './profile.ts';
 import { registerReadings } from './readings.ts';
@@ -33,7 +32,6 @@ export function createApp({ db, idp, publicUrl, garmrClient, now = Date.now, sta
   registerProfile(app, { db, now });
   registerReadings(app, { db, now });
   registerMonths(app, { db, now });
-  registerImport(app, { db, now });
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
   app.all('/auth/*', (c) => c.json({ error: 'not_found' }, 404)); // a mistyped sign-in URL must not look like a page that loaded
 
