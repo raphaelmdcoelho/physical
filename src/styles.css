@@ -32,7 +32,8 @@ h3 { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: 
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 18px; padding: 12px max(16px, 4vw);
   background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
 }
-.tabs { margin-right: auto; }
+.gr-tabs__list { justify-content: center; }
+.user { margin-left: auto; }
 .seg button, .chip { font: inherit; cursor: pointer; }
 .user { display: flex; gap: 8px; align-items: center; }
 .user select { width: auto; }
@@ -43,12 +44,6 @@ h3 { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: 
 @media (max-width: 720px) {
   .topbar { gap: 8px; justify-content: space-between; }
   .logo span { display: none; }
-  .tabs {
-    position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--surface) 95%, transparent); backdrop-filter: blur(14px); border-top: 1px solid var(--line); justify-content: space-around;
-  }
-  .tabs .gr-tabs__tab { flex: 1; }
-  .content { padding-bottom: 96px; }
 }
 
 /* segmented control + chips */
